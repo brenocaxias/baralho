@@ -25,7 +25,9 @@ There is no test framework or test script.
 
 Next.js 16 App Router, React 19, Tailwind CSS v4, Supabase. The `@/*` import alias maps to the repository root.
 
-All pages are async Server Components that query Supabase directly through the single anon-key client in `lib/supabase.ts`. There are no API routes, client components, auth or write operations.
+Data pages are async Server Components that query Supabase directly through the single anon-key client in `lib/supabase.ts`. There are no API routes, auth or write operations; the only client component is `app/error.tsx`.
+
+Card routes validate `[id]` with `lerIdCarta` (`lib/cartas.ts`) and call `notFound()`; Supabase errors are thrown so `app/error.tsx` handles them.
 
 Routes follow the study flow: `/` → `/cartas` (grid of cards) → `/cartas/[id]` (card detail) → `/cartas/[id]/combinacoes` (that card paired with each of the others).
 
@@ -40,7 +42,7 @@ The schema and content live only in Supabase; there are no migrations or generat
 - `baralho_cigano`: one row per card, `id` 1–36. Columns used: `nome_carta`, `resumo`, `descricao_geral`, `amor`, `carreira`, `saude`, `conselho`, `tempo`, `tendencia`, `posicao_leitura`, `astrologia`, `planeta`, `naipe`. The detail page also reads `"tempo "` (trailing space) and `tendencias` as fallbacks for inconsistent column names; don't remove them without checking the table.
 - `combinacoes`: keyed by `carta_1` and `carta_2` (both card ids). Text columns: `combinacao` (falls back to `descricao_geral`), `amor`, `financas`, `saude`, `familia`, `amizade`, `espiritualidade`. The second card is joined as `baralho_cigano!carta_2`.
 
-Card art is not stored in the database: it is `public/cartas/{id}.png`, matched by id. The 36-card count is also hardcoded in the previous/next wraparound on the detail page.
+Card art is not stored in the database: it is `public/cartas/{id}.png`, matched by id. The card count is `TOTAL_CARTAS` in `lib/cartas.ts`.
 
 ### Content formatting
 
