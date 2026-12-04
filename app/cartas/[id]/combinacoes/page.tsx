@@ -4,6 +4,15 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { lerIdCarta } from '@/lib/cartas';
 
+const AREAS = [
+  { campo: 'amor', titulo: 'Amor', cor: 'text-[#74b3cf]' },
+  { campo: 'financas', titulo: 'Finanças', cor: 'text-[#4884be]' },
+  { campo: 'saude', titulo: 'Saúde', cor: 'text-[#74b3cf]' },
+  { campo: 'familia', titulo: 'Família', cor: 'text-[#c4b383]' },
+  { campo: 'amizade', titulo: 'Amizade', cor: 'text-[#74b3cf]' },
+  { campo: 'espiritualidade', titulo: 'Espiritual', cor: 'text-[#c4b383]' },
+];
+
 export default async function PaginaCombinacoes({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const currentId = lerIdCarta(id);
@@ -51,7 +60,11 @@ export default async function PaginaCombinacoes({ params }: { params: Promise<{ 
 
         {/* Lista de Combinações em Grid */}
         <div className="grid grid-cols-1 gap-8">
-          {lista.map((item) => (
+          {lista.map((item) => {
+            const resumo = (item.combinacao || item.descricao_geral)?.trim();
+            const areas = AREAS.filter(({ campo }) => item[campo]?.trim());
+
+            return (
             <div key={item.id} className="bg-black/20 rounded-3xl border border-white/5 p-6 md:p-10 flex flex-col lg:flex-row gap-8 hover:bg-white/5 transition-all group">
               
               {/* Visual das Cartas Lado a Lado */}
@@ -71,52 +84,32 @@ export default async function PaginaCombinacoes({ params }: { params: Promise<{ 
                    Com {item.segunda_carta.nome_carta}
                 </h3>
                 
+                {!resumo && areas.length === 0 && (
+                  <p className="text-lg italic text-slate-400">Combinação ainda em preparação.</p>
+                )}
+
                 {/* Descrição Geral / Combinação */}
-                <p className="text-lg text-slate-200 mb-6 italic border-l-2 border-[#c4b383]/30 pl-4 py-1">
-                  {item.combinacao || item.descricao_geral}
-                </p>
+                {resumo && (
+                  <p className="text-lg text-slate-200 mb-6 italic border-l-2 border-[#c4b383]/30 pl-4 py-1">
+                    {resumo}
+                  </p>
+                )}
 
-                {/* Grid de 6 áreas (baseado no seu CSV) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Amor */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#74b3cf] uppercase block mb-1 tracking-widest font-bold">Amor</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.amor}</p>
+                {/* Áreas com texto */}
+                {areas.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {areas.map(({ campo, titulo, cor }) => (
+                      <div key={campo} className="bg-white/5 p-4 rounded-xl border border-white/5">
+                        <span className={`text-[10px] font-cinzel ${cor} uppercase block mb-1 tracking-widest font-bold`}>{titulo}</span>
+                        <p className="text-sm text-slate-300 leading-relaxed">{item[campo]}</p>
+                      </div>
+                    ))}
                   </div>
-
-                  {/* Finanças */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#4884be] uppercase block mb-1 tracking-widest font-bold">Finanças</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.financas}</p>
-                  </div>
-
-                  {/* Saúde */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#74b3cf] uppercase block mb-1 tracking-widest font-bold">Saúde</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.saude}</p>
-                  </div>
-
-                  {/* Família */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#c4b383] uppercase block mb-1 tracking-widest font-bold">Família</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.familia}</p>
-                  </div>
-
-                  {/* Amizade */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#74b3cf] uppercase block mb-1 tracking-widest font-bold">Amizade</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.amizade}</p>
-                  </div>
-
-                  {/* Espiritualidade */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                    <span className="text-[10px] font-cinzel text-[#c4b383] uppercase block mb-1 tracking-widest font-bold">Espiritual</span>
-                    <p className="text-sm text-slate-300 leading-relaxed">{item.espiritualidade}</p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </main>
