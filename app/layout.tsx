@@ -1,4 +1,4 @@
-import type { Metadata } from "next"; // Importação necessária
+import type { Metadata, Viewport } from "next"; // Importação de Viewport adicionada
 import { Cinzel, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
@@ -15,17 +15,23 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-// ADICIONE ISSO AQUI:
+// 1. Metadata: Contém apenas informações de SEO e PWA
 export const metadata: Metadata = {
   title: "Oráculo de Ester",
   description: "Consultoria mística e baralho cigano",
   manifest: "/manifest.json",
-  themeColor: "#2f384b",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "Oráculo de Ester",
   },
+};
+
+// 2. Viewport: Nova forma de configurar cores e comportamento de tela
+export const viewport: Viewport = {
+  themeColor: "#2f384b",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

@@ -15,7 +15,7 @@ export default function Home() {
           </h1>
           
           <p className="text-ester-blue-light mb-10 font-cormorant text-xl italic leading-relaxed">
-            "Onde os caminhos se cruzam e o destino se revela."
+            &quot;Onde os caminhos se cruzam e o destino se revela.&quot;
           </p>
           
           <div className="inline-block bg-ester-gold text-ester-dark px-10 py-4 rounded-full font-cinzel font-black uppercase text-xs tracking-[0.3em] shadow-xl group-hover:bg-ester-accent group-hover:text-white transition-all transform group-hover:scale-105 active:scale-95">

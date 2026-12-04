@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { lerIdCarta, TOTAL_CARTAS } from '@/lib/cartas';
 
 function formatarConteudo(texto: string) {
   if (!texto) return "";
@@ -28,24 +30,20 @@ function formatarConteudo(texto: string) {
 
 export default async function DetalheCarta({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const currentId = parseInt(id);
+  const currentId = lerIdCarta(id);
+  if (currentId === null) notFound();
 
-  const prevId = currentId > 1 ? currentId - 1 : 36;
-  const nextId = currentId < 36 ? currentId + 1 : 1;
+  const prevId = currentId > 1 ? currentId - 1 : TOTAL_CARTAS;
+  const nextId = currentId < TOTAL_CARTAS ? currentId + 1 : 1;
   
   const { data: carta, error } = await supabase
     .from('baralho_cigano')
     .select('*')
     .eq('id', currentId)
-    .single();
+    .maybeSingle();
 
-  if (error || !carta) {
-    return (
-      <div className="min-h-screen bg-[#2f384b] flex items-center justify-center font-cinzel text-[#c4b383]">
-        <p className="animate-pulse">Consultando o Oráculo de Ester...</p>
-      </div>
-    );
-  }
+  if (error) throw new Error(`Erro ao buscar a carta: ${error.message}`);
+  if (!carta) notFound();
 
   const sections = [
     { title: "Caminhos do Amor", content: carta.amor, color: "text-[#74b3cf]" },
@@ -93,7 +91,7 @@ export default async function DetalheCarta({ params }: { params: Promise<{ id: s
             {carta.nome_carta}
           </h1>
           <p className="text-xl md:text-2xl italic text-[#74b3cf] max-w-3xl mx-auto leading-relaxed">
-            "{carta.resumo}"
+            &quot;{carta.resumo}&quot;
           </p>
         </div>
 

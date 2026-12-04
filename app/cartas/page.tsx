@@ -3,10 +3,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export default async function Listagem() {
-  const { data: cartas } = await supabase
+  const { data: cartas, error } = await supabase
     .from('baralho_cigano')
     .select('id, nome_carta')
     .order('id');
+
+  if (error) throw new Error(`Erro ao buscar as cartas: ${error.message}`);
 
   return (
     <div className="min-h-screen bg-ester-dark p-8">
